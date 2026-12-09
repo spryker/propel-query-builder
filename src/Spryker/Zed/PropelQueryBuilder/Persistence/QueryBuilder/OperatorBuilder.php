@@ -7,7 +7,6 @@
 
 namespace Spryker\Zed\PropelQueryBuilder\Persistence\QueryBuilder;
 
-use Everon\Component\Collection\Collection;
 use Spryker\Zed\PropelQueryBuilder\Persistence\Exception\OperatorBuilderException;
 use Spryker\Zed\PropelQueryBuilder\Persistence\QueryBuilder\Operator\BeginsWith;
 use Spryker\Zed\PropelQueryBuilder\Persistence\QueryBuilder\Operator\Contains;
@@ -27,7 +26,7 @@ use Spryker\Zed\PropelQueryBuilder\Persistence\QueryBuilder\Operator\NotIn;
 class OperatorBuilder implements OperatorBuilderInterface
 {
     /**
-     * @var \Everon\Component\Collection\CollectionInterface|null
+     * @var array<string, \Spryker\Zed\PropelQueryBuilder\Persistence\QueryBuilder\Operator\OperatorInterface>|null
      */
     protected $operatorStorage;
 
@@ -64,8 +63,9 @@ class OperatorBuilder implements OperatorBuilderInterface
     public function buildOperatorByType($type)
     {
         $type = strtolower($type);
-        if ($this->getOperatorStorage()->has($type)) {
-            return $this->getOperatorStorage()->get($type);
+        $operatorStorage = $this->getOperatorStorage();
+        if (array_key_exists($type, $operatorStorage)) {
+            return $operatorStorage[$type];
         }
 
         throw new OperatorBuilderException(sprintf(
@@ -75,13 +75,12 @@ class OperatorBuilder implements OperatorBuilderInterface
     }
 
     /**
-     * @return \Everon\Component\Collection\CollectionInterface
+     * @return array<string, \Spryker\Zed\PropelQueryBuilder\Persistence\QueryBuilder\Operator\OperatorInterface>
      */
     protected function getOperatorStorage()
     {
-        if (!$this->operatorStorage) {
-            $operators = $this->remapOperators($this->buildOperators());
-            $this->operatorStorage = new Collection($operators);
+        if ($this->operatorStorage === null) {
+            $this->operatorStorage = $this->remapOperators($this->buildOperators());
         }
 
         return $this->operatorStorage;
